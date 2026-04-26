@@ -1,10 +1,10 @@
 # 🎭 Generative Media Skills for AI Agents
 
 **The Ultimate Multimodal Toolset for Claude Code, Cursor, and Gemini CLI.**
-A high-performance, schema-driven architecture for AI agents to generate, edit, and display professional-grade images, videos, and audio — powered by the [muapi-cli](https://github.com/SamurAIGPT/muapi-cli).
+A high-performance, schema-driven architecture for AI agents to generate, edit, and display professional-grade images, videos, and audio — powered by the [muapi-cli](https://github.com/SamurAIGPT/muapi-cli) and integrated with Hugging Face models.
 
 
-[🚀 Get Started](#-quick-start) | [🎨 Expert Library](#-expert-library) | [⚙️ Core Primitives](#-core-primitives) | [🤖 MCP Server](#-mcp-server) | [📖 Reference](#-schema-reference)
+[🚀 Get Started](#-quick-start) | [🎨 Expert Library](#-expert-library) | [⚙️ Core Primitives](#-core-primitives) | [🤖 MCP Server](#-mcp-server) | [🤗 Hugging Face](#-hugging-face-integration) | [📖 Reference](#-schema-reference)
 
 ---
 
@@ -17,6 +17,7 @@ A high-performance, schema-driven architecture for AI agents to generate, edit, 
 - **📁 Local File Support** — Auto-upload images, videos, faces, and audio from your local machine to the CDN for processing.
 - **🌈 100+ AI Models** — One-click access to **Midjourney v7, Flux Kontext, Seedance 2.0, Kling 3.0, Veo3**, and more.
 - **🔌 MCP Server** — Run `muapi mcp serve` to expose all 19 tools directly to Claude Desktop, Cursor, or any MCP-compatible agent.
+- **🤗 Hugging Face Integration** — Seamless access to Hugging Face model hub for image generation, vision, and text tasks.
 
 ---
 
@@ -185,6 +186,108 @@ This exposes **19 structured tools** with full JSON Schema input/output definiti
 
 ---
 
+## 🤗 Hugging Face Integration
+
+This project seamlessly integrates with Hugging Face models for enhanced AI capabilities. Use Hugging Face models for image generation, vision tasks, and text understanding.
+
+### Setup Hugging Face
+
+1. **Get Your Hugging Face API Token**
+   ```bash
+   # Visit https://huggingface.co/settings/tokens and create a new token
+   huggingface-cli login
+   ```
+
+2. **Configure in muapi**
+   ```bash
+   muapi auth configure --huggingface-token "YOUR_HF_TOKEN"
+   ```
+
+### Available Hugging Face Models
+
+#### Image Generation
+- **Stable Diffusion 3** (`hf-stable-diffusion-3`) — High-quality text-to-image
+- **FLUX Pro** (`hf-flux-pro`) — Advanced image generation
+- **Kandinsky 3** (`hf-kandinsky-3`) — Creative visual synthesis
+
+#### Vision & Analysis
+- **CLIP** (`hf-clip`) — Image-text similarity and understanding
+- **LLaVA** (`hf-llava`) — Multimodal vision-language model
+- **Pixtral** (`hf-pixtral`) — Advanced image understanding
+
+### Quick Examples
+
+#### Text-to-Image with Hugging Face
+```bash
+muapi image generate "a serene lake surrounded by mountains" \
+  --model hf-stable-diffusion-3 \
+  --download ./outputs \
+  --view
+```
+
+#### Vision Analysis
+```bash
+muapi image analyze "./my-image.jpg" \
+  --model hf-llava \
+  --prompt "What objects are in this image?" \
+  --output-json
+```
+
+#### Using Hugging Face in Scripts
+```bash
+# Generate image
+bash library/visual/nano-banana/scripts/generate-nano-art.sh \
+  --file ./concept.jpg \
+  --subject "a futuristic city" \
+  --model "hf-flux-pro" \
+  --view
+
+# Chain: analyze → generate → edit
+ANALYSIS=$(muapi image analyze "./ref.jpg" \
+  --model hf-llava \
+  --prompt "Describe the style and mood" \
+  --output-json --jq '.response')
+
+muapi image generate "$ANALYSIS with cyberpunk elements" \
+  --model hf-stable-diffusion-3 \
+  --download ./outputs
+```
+
+### Hugging Face Model Capabilities
+
+| Model | Task | Speed | Quality |
+|-------|------|-------|---------|
+| `hf-stable-diffusion-3` | Text-to-Image | Fast | High |
+| `hf-flux-pro` | Text-to-Image | Medium | Very High |
+| `hf-kandinsky-3` | Creative Generation | Fast | High |
+| `hf-clip` | Image Embedding | Very Fast | Excellent |
+| `hf-llava` | Image Understanding | Fast | Good |
+| `hf-pixtral` | Detailed Analysis | Fast | Excellent |
+
+### Advanced Hugging Face Integration
+
+#### Using Custom Models
+```bash
+# Use any Hugging Face model directly
+muapi image generate "your prompt" \
+  --model hf-custom \
+  --model-id "username/model-name" \
+  --download ./outputs
+```
+
+#### Batch Processing
+```bash
+# Process multiple images with Hugging Face vision
+for img in ./images/*.jpg; do
+  muapi image analyze "$img" \
+    --model hf-llava \
+    --prompt "Extract key objects" \
+    --output-json >> results.jsonl
+done
+```
+
+---
+
 ## ⚡ Agentic Pipeline Examples
 
 ```bash
@@ -219,6 +322,7 @@ Discover all available models via the CLI:
 ```bash
 muapi models list
 muapi models list --category video --output-json
+muapi models list --category image --provider huggingface
 ```
 
 ---
@@ -229,6 +333,7 @@ Optimized for the next generation of AI development environments:
 - **Claude Code** — Direct terminal execution via tools + MCP server mode.
 - **Gemini CLI / Cursor / Windsurf** — Seamless integration as local scripts.
 - **MCP** — Full Model Context Protocol server with typed input/output schemas.
+- **Hugging Face Hub** — Full integration with HF models and inference endpoints.
 - **CI/CD** — `--output-json`, `--jq`, semantic exit codes for scripting.
 
 ---
